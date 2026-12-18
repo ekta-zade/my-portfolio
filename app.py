@@ -1,4 +1,5 @@
 from flask import Flask, render_template, request,redirect,url_for,session
+from database import create_table
 import sqlite3
 import os
 import csv
@@ -8,6 +9,7 @@ from flask import make_response
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 app = Flask(__name__)
+create_table()
 app.secret_key = os.environ.get(
     "SECRET_KEY",
     "local-development-only-secret"
