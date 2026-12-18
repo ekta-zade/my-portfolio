@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b1120;
+            color: white;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 240px;
+            background: #111c30;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar h2 {
+            color: #22d3ee;
+            margin-bottom: 35px;
+        }
+
+        .sidebar a {
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #1e334c;
+            color: #22d3ee;
+        }
+
+        .main {
+            flex: 1;
+            padding: 35px;
+            min-width: 0;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: #22d3ee;
+        }
+
+        .summary {
+            background: #172033;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            max-width: 300px;
+            border-left: 5px solid #22d3ee;
+        }
+
+        .summary h3 {
+            color: #a5b4fc;
+        }
+
+        .count {
+            font-size: 35px;
+            color: #22d3ee;
+            margin-top: 12px;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            border: 1px solid #22d3ee;
+            background: #172033;
+            color: white;
+        }
+
+        .message-card {
+            background: #172033;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            border: 1px solid #26354d;
+            overflow-wrap: anywhere;
+        }
+
+        .message-card h3 {
+            color: #22d3ee;
+            margin-bottom: 12px;
+        }
+
+        .message-card p {
+            margin: 10px 0;
+            color: #d1d5db;
+            line-height: 1.5;
+        }
+
+        .delete-btn {
+            background: #dc2626;
+            color: white;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .empty {
+            color: #a5b4fc;
+            padding: 20px;
+        }
+
+        @media (max-width: 700px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 18px;
+            }
+
+            .sidebar h2 {
+                margin-bottom: 12px;
+            }
+
+            .sidebar a {
+                margin-bottom: 4px;
+            }
+
+            .main {
+                padding: 20px;
+            }
+
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        .admin-profile {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.admin-profile img {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #22d3ee;
+    margin-bottom: 12px;
+}
+
+.admin-profile h2 {
+    color: #22d3ee;
+    margin-bottom: 5px;
+}
+
+.admin-profile p {
+    color: #cbd5e1;
+    font-size: 14px;
+}
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+      <div class="admin-profile">
+    <img src="{{ url_for('static', filename='Ekta profile.jpeg') }}"
+         alt="Admin Profile">
+
+    <h2>Ekta Zade</h2>
+    <p>Administrator</p>
+</div>
+
+        <a href="/admin/dashboard" class="active">
+            Dashboard
+        </a>
+
+        <a href="#messages">
+            Contact Messages
+        </a>
+
+        <a href="/admin/logout">
+            Logout
+        </a>
+
+    </aside>
+
+    <main class="main">
+
+        <header>
+            <h1>Dashboard Overview</h1>
+
+            <a href="{{ url_for('export_contacts') }}" class="export-btn">
+    📥 Export to Excel
+</a>
+            <p>Welcome, Admin!</p>
+        </header>
+
+        <div class="summary">
+    <h3>Total Messages</h3>
+    <div class="count">{{ total_messages }}</div>
+</div>
+
+<div class="summary">
+    <h3>Today's Messages</h3>
+    <div class="count">{{ today_messages }}</div>
+</div>
+
+        <h2 id="messages" style="margin-bottom:20px;">
+            Contact Messages
+        </h2>
+
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search by name, email or subject..."
+        >
+
+        {% for contact in contacts %}
+
+        <div class="message-card">
+
+            <h3>{{ contact[1] }}</h3>
+
+            <p><strong>Email:</strong> {{ contact[2] }}</p>
+
+            <p><strong>Subject:</strong> {{ contact[3] }}</p>
+
+            <p><strong>Message:</strong> {{ contact[4] }}</p>
+
+            <p><strong>Date:</strong> {{ contact[5] or 'Not available' }}</p>
+
+            <form action="{{ url_for('delete_contact', contact_id=contact[0]) }}"
+                  method="POST"
+                  onsubmit="return confirm('Delete this message?')">
+
+                <button class="delete-btn" type="submit">
+                    Delete Message
+                </button>
+
+            </form>
+
+        </div>
+
+        {% else %}
+
+        <p class="empty">No contact messages available.</p>
+
+        {% endfor %}
+
+    </main>
+
+</div>
+
+<script>
+const searchInput = document.getElementById("searchInput");
+
+searchInput.addEventListener("input", function () {
+
+    const searchValue = this.value.toLowerCase();
+
+    const cards = document.querySelectorAll(".message-card");
+
+    cards.forEach(function(card) {
+
+        const text = card.textContent.toLowerCase();
+
+        card.style.display = text.includes(searchValue)
+            ? "block"
+            : "none";
+
+    });
+
+});
+</script>
+
+</body>
+</html>
